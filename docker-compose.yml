@@ -1,0 +1,173 @@
+version: "3.8"
+
+services:
+  auth_service:
+    build:
+      context: ./iae_auth_service
+    container_name: iae_auth_service_app
+    restart: always
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./iae_auth_service:/var/www/html
+    depends_on:
+      - auth_db
+      - redis
+    networks:
+      - iae_network
+
+  member_service:
+    build:
+      context: ./iae_member_service
+    container_name: iae_member_service_app
+    restart: always
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./iae_member_service:/var/www/html
+    depends_on:
+      - member_db
+      - redis
+    networks:
+      - iae_network
+
+  field_service:
+    build:
+      context: ./iae_field_service
+    container_name: iae_field_service_app
+    restart: always
+    ports:
+      - "8003:8000"
+    volumes:
+      - ./iae_field_service:/var/www/html
+    depends_on:
+      - field_db
+      - redis
+    networks:
+      - iae_network
+
+  booking_service:
+    build:
+      context: ./iae_booking_service
+    container_name: iae_booking_service_app
+    restart: always
+    ports:
+      - "8004:8000"
+    volumes:
+      - ./iae_booking_service:/var/www/html
+    depends_on:
+      - booking_db
+      - redis
+      - auth_service
+      - member_service
+      - field_service
+    networks:
+      - iae_network
+
+  booking_queue_worker:
+    build:
+      context: ./iae_booking_service
+    container_name: iae_booking_queue_worker
+    restart: always
+    volumes:
+      - ./iae_booking_service:/var/www/html
+    depends_on:
+      - booking_service
+      - booking_db
+      - redis
+    command: php artisan queue:work redis --tries=3 --timeout=90
+    networks:
+      - iae_network
+
+  auth_db:
+    image: mysql:8.0
+    container_name: iae_auth_service_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: iae_auth_service
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - auth_db_data:/var/lib/mysql
+    networks:
+      - iae_network
+
+  member_db:
+    image: mysql:8.0
+    container_name: iae_member_service_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: iae_member_service
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - member_db_data:/var/lib/mysql
+    networks:
+      - iae_network
+
+  field_db:
+    image: mysql:8.0
+    container_name: iae_field_service_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: iae_field_service
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3309:3306"
+    volumes:
+      - field_db_data:/var/lib/mysql
+    networks:
+      - iae_network
+
+  booking_db:
+    image: mysql:8.0
+    container_name: iae_booking_service_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: iae_booking_service
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - booking_db_data:/var/lib/mysql
+    networks:
+      - iae_network
+
+  redis:
+    image: redis:alpine
+    container_name: iae_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - iae_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: iae_phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PMA_ARBITRARY: 1
+      PMA_HOSTS: auth_db,member_db,field_db,booking_db
+      PMA_PORT: 3306
+    depends_on:
+      - auth_db
+      - member_db
+      - field_db
+      - booking_db
+    networks:
+      - iae_network
+
+networks:
+  iae_network:
+    driver: bridge
+
+volumes:
+  auth_db_data:
+  member_db_data:
+  field_db_data:
+  booking_db_data:

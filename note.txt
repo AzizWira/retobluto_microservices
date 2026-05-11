@@ -1,0 +1,21 @@
+Nama Kelompok:
+Kelompok - Retobluto
+
+Nama Anggota:
+1. Ahmad Aziz Wira Widodo - 102062400112
+2. Aura Iftitah - 102062400107
+3. Muhammad Agil Hidayatullah - 102062400018
+4. Ryan Alfin Saputra - 102062400072
+
+Link GitHub:
+https://github.com/AzizWira/retobluto_microservices
+
+Link Video Demo:
+https://drive.google.com/file/d/1iZ0vTy3s5KXkjT-kkQcUaoHAoKvpC-rm/view?usp=sharing
+
+Deskripsi Singkat:
+Project Retobluto diimplementasikan menggunakan pendekatan microservices dengan Docker. 
+Service yang digunakan terdiri dari Auth Service, Member Service, Field Service, dan Booking Service.
+Komunikasi asinkron diterapkan menggunakan Laravel Queue dan Redis pada proses pembuatan booking.
+Ketika booking berhasil dibuat, Booking Service mengirim job ProcessBookingCreated ke Redis Queue,
+kemudian job diproses oleh Booking Queue Worker secara background.
